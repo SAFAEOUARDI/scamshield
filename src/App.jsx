@@ -10,6 +10,7 @@ import { useLocalAI } from "./hooks/useLocalAI";
 import { analyzeMessage, LocalUnavailableError } from "./ai/analyzeMessage";
 import { anonymize } from "./ai/anonymize";
 import { simulateLocalAnalysis } from "./ai/simulateLocal";
+import { checkLinks } from "./ai/checkLinks";
 
 export default function App() {
   const realLocal = useLocalAI();
@@ -44,7 +45,7 @@ export default function App() {
 
     if (mode === "sim-local") {
       await new Promise((r) => setTimeout(r, 900));
-      setResult(simulateLocalAnalysis(message));
+      setResult({ ...simulateLocalAnalysis(message), links: checkLinks(message) });
       setTrace([
         {
           kind: "skip",
@@ -72,7 +73,7 @@ export default function App() {
 
     try {
       const r = await analyzeMessage(message, { allowCloud: false });
-      setResult(r);
+      setResult({ ...r, links: checkLinks(message) });
       setTrace([
         { kind: "ok", icon: "💻", title: "Analysed on-device by Gemini Nano" },
         { kind: "ok", icon: "🔒", title: "Nothing was sent over the network" },
@@ -108,7 +109,7 @@ export default function App() {
     setTrace([...before, { kind: "run", icon: "☁️", title: "Asking Gemini in the cloud..." }]);
     try {
       const r = await analyzeMessage(message, { allowCloud: true });
-      setResult(r);
+      setResult({ ...r, links: checkLinks(message) });
       setTrace([
         ...before,
         { kind: "ok", icon: "☁️", title: "Analysed in the cloud by Gemini (Firebase AI Logic + App Check)" },

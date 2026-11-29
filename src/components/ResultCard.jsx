@@ -73,6 +73,21 @@ export default function ResultCard({ result, trace, loading }) {
         </>
       )}
 
+      {result.links && result.links.length > 0 && (
+        <>
+          <h3>Link check (simple rules, no AI)</h3>
+          <ul className="list">
+            {result.links.map((l, i) => (
+              <li key={i} style={{ color: l.flags.length ? "#fcd34d" : undefined }}>
+                <code dir="ltr">{l.url}</code>
+                {l.flags.length ? " - " + l.flags.join("; ") : " - no warning from simple checks (this does not prove it is safe)"}
+              </li>
+            ))}
+          </ul>
+          <p className="muted small">Links are never opened.</p>
+        </>
+      )}
+
       <h3>How this result was produced</h3>
       <Trace trace={trace} />
     </section>
